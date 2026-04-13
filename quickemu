@@ -1265,8 +1265,7 @@ function configure_os_quirks() {
     fi
 
     case ${guest_os} in
-        windows-server) NET_DEVICE="e1000";;
-        *bsd|linux*|windows) NET_DEVICE="virtio-net-pci";;
+        *bsd|linux*|windows*) NET_DEVICE="virtio-net-pci";;
         freedos) NET_DEVICE="pcnet";;
         *solaris) USB_CONTROLLER="xhci";;
         reactos) NET_DEVICE="e1000"
