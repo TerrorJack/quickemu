@@ -1543,10 +1543,14 @@ function configure_display() {
                 esac
             fi;;
         windows|windows-server)
-            case ${display} in
-                none|spice) DISPLAY_DEVICE="qxl-vga";;
-                cocoa|gtk|sdl|spice-app) DISPLAY_DEVICE="virtio-vga";;
-            esac;;
+            if [[ "${ARCH_VM}" == "aarch64" ]]; then
+                DISPLAY_DEVICE="ramfb"
+            else
+                case ${display} in
+                    none|spice) DISPLAY_DEVICE="qxl-vga";;
+                    cocoa|gtk|sdl|spice-app) DISPLAY_DEVICE="virtio-vga";;
+                esac
+            fi;;
         *) DISPLAY_DEVICE="qxl-vga";;
     esac
 
@@ -1645,8 +1649,8 @@ function configure_display() {
     # Build the video configuration
     VIDEO="${VGA:+${VGA} }-device ${DISPLAY_DEVICE}"
 
-    # The aarch64 firmware drives virtio-gpu, so only other display devices need ramfb for the boot screens
-    if [ "${ARCH_VM}" == "aarch64" ] && [[ "${DISPLAY_DEVICE}" != virtio-gpu* ]]; then
+    # AArch64 firmware can use virtio-gpu or ramfb directly for the boot screens.
+    if [[ "${ARCH_VM}" == "aarch64" && "${DISPLAY_DEVICE}" != virtio-gpu* && "${DISPLAY_DEVICE}" != "ramfb" ]]; then
         VIDEO="-device ramfb ${VIDEO}"
     fi
 
