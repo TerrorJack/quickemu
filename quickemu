@@ -374,7 +374,7 @@ function get_cpu_info() {
         elif [ "Socket" == "${INFO_NAME}" ]; then
             sysctl -n hw.packages
         elif [ "^Vendor ID" == "${INFO_NAME}" ]; then
-            if [ "${ARCH_HOST}" == "arm64" ]; then
+            if [[ "${ARCH_HOST}" == "aarch64" ]]; then
                 sysctl -n machdep.cpu.brand_string | cut -d' ' -f1
             else
                 sysctl -n machdep.cpu.vendor | sed 's/ //g'
@@ -3211,6 +3211,10 @@ readonly DISK_MIN_SIZE=$((197632 * 8))
 readonly VERSION="4.9.10"
 
 ARCH_HOST=$(uname -m)
+# Normalize arm64 (Darwin) to aarch64 so downstream checks only need one form
+if [[ "${ARCH_HOST}" == "arm64" ]]; then
+    ARCH_HOST="aarch64"
+fi
 QEMU_IMG=$(command -v qemu-img)
 if [ ! -x "${QEMU_IMG}" ]; then
     echo "ERROR! qemu-img not found. Please make sure qemu-img is installed."
