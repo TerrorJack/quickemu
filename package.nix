@@ -27,8 +27,8 @@
   wimlib,
   xrandr,
   zsync,
-  OVMF ? null,
-  OVMFFull ? null,
+  OVMF,
+  OVMFFull,
   virtiofsd ? null,
 }:
 let
@@ -41,6 +41,8 @@ let
     gnused
     jq
     mtools
+    OVMF
+    OVMFFull
     pciutils
     procps
     python3
@@ -55,8 +57,6 @@ let
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     mesa-demos
-    OVMF
-    OVMFFull
     usbutils
     virtiofsd
   ];
@@ -74,13 +74,12 @@ stdenv.mkDerivation (finalAttrs: {
 
   postPatch = ''
     sed -i \
-      ${
-        lib.optionalString (OVMF != null && OVMFFull != null) ''
-          -e '/AAVMF_CODE.ms.fd/s|ovmfs=(|ovmfs=("${OVMFFull.firmware}","${OVMFFull.variablesMs}" |' \
-          -e '/OVMF_CODE_4M.secboot.fd/s|ovmfs=(|ovmfs=("${OVMFFull.firmware}","${OVMFFull.variablesMs}" |' \
-          -e '/OVMF_CODE_4M.fd/s|ovmfs=(|ovmfs=("${OVMF.firmware}","${OVMF.variables}" |' \
-        ''
-      } \
+      ${lib.optionalString stdenv.hostPlatform.isAarch64 ''
+        -e '/AAVMF_CODE.ms.fd/s|ovmfs=(|ovmfs=("${OVMFFull.firmware}","${OVMFFull.variablesMs}" |' \
+      ''}${lib.optionalString stdenv.hostPlatform.isx86_64 ''
+        -e '/OVMF_CODE_4M.secboot.fd/s|ovmfs=(|ovmfs=("${OVMFFull.firmware}","${OVMFFull.variablesMs}" |' \
+        -e '/OVMF_CODE_4M.fd/s|ovmfs=(|ovmfs=("${OVMF.firmware}","${OVMF.variables}" |' \
+      ''} \
       -e 's/Icon=.*qemu.svg/Icon=qemu/' \
       quickemu
   '';
