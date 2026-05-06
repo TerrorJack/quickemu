@@ -40,6 +40,9 @@ mkShell {
         usbutils
         virtiofsd
       ]
+      ++ lib.optionals (lib.meta.availableOn stdenv.hostPlatform passt) [
+        passt
+      ]
       ++ import ./nix/loader.nix { inherit pkgs; }
     );
 

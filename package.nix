@@ -14,6 +14,7 @@
   jq,
   mesa-demos,
   mtools,
+  passt,
   pciutils,
   procps,
   python3,
@@ -59,6 +60,9 @@ let
     mesa-demos
     usbutils
     virtiofsd
+  ]
+  ++ lib.optionals (lib.meta.availableOn stdenv.hostPlatform passt) [
+    passt
   ];
   # Extract version using builtins.split to avoid regex backtracking on large files.
   # builtins.match with .* patterns on multi-kilobyte files can cause stack overflow.
