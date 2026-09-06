@@ -8,6 +8,7 @@
   cabextract,
   cdrtools,
   curl,
+  e2fsprogs,
   gawk,
   gnugrep,
   gnused,
@@ -37,6 +38,7 @@ let
     cabextract
     cdrtools
     curl
+    e2fsprogs
     gawk
     gnugrep
     gnused
