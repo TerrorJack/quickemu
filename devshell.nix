@@ -14,6 +14,7 @@ mkShell {
         cabextract
         cdrtools
         curl
+        e2fsprogs
         gawk
         gnugrep
         gnused
