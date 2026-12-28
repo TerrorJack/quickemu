@@ -49,6 +49,14 @@
             });
         in
         {
+          # Only mkwinpeimg needs Syslinux, which is x86-only. Skip its path
+          # substitution too, so quickget can use the WIM tools on ARM Linux.
+          wimlib =
+            if prev.stdenv.hostPlatform.system == "aarch64-linux" then
+              (prev.wimlib.override { syslinux = null; }).overrideAttrs { preBuild = ""; }
+            else
+              prev.wimlib;
+
           qemu = bumpQemu prev.qemu;
           # Re-derive qemu_full from final.qemu so the overrideAttrs
           # additions in bumpQemu (src, patches, build inputs) are applied
